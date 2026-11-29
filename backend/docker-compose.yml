@@ -1,0 +1,15 @@
+# services:
+
+# redis:
+#   image: radis
+#   ports:
+#    - 6379:6379
+
+
+services:
+  redis:
+    image: redis
+  #  container_name: cortex-redis
+    ports:
+      - "6379:6379"
+  #  restart: unless-stopped

@@ -1,0 +1,47 @@
+﻿# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment variables
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Firebase credentials
+**/serviceAccountKey.json
+**/firebase-adminsdk*.json
+**/*service-account*.json
+
+# Build files
+dist/
+build/
+.next/
+coverage/
+
+# Logs
+*.log
+
+# Cache
+.cache/
+.vite/
+.turbo/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Database files
+mongodb-data/
+redis-data/
+dump/
+
+# Temporary files
+tmp/
+temp/
