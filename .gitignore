@@ -1,4 +1,5 @@
-﻿# Dependencies
+﻿
+# Dependencies
 node_modules/
 **/node_modules/
 
@@ -10,10 +11,16 @@ node_modules/
 !.env.example
 !**/.env.example
 
-# Firebase credentials
+# Firebase / Google Cloud credentials
 **/serviceAccountKey.json
 **/firebase-adminsdk*.json
 **/*service-account*.json
+**/*serviceAccount*.json
+
+# Private keys and certificates
+*.pem
+*.p12
+*.pfx
 
 # Build files
 dist/
