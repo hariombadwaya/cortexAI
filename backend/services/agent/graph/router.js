@@ -1,7 +1,7 @@
 import { getModel } from "../config/llmModels"
 
-export const router = async ()=>{
-  const llm = getModel("router")
+export const router = async (state)=>{
+  const llm =await getModel("router")
   const prompt = `you are an agent router.
   
   Available agents:
@@ -56,5 +56,12 @@ export const router = async ()=>{
   ${state.prompt}
   `
 
-  const response = (await llm).invoke(prompt)
+  const response = await llm.invoke(prompt)
+  console.log(response)
+  return {
+    ...state,
+    agent:response.content
+    .trim()
+    .toLowerCase()
+  }
 }

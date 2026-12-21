@@ -9,6 +9,10 @@ import api from "../../utils/axios";
 import { useDispatch, useSelector } from "react-redux";
 import { setUserData } from "../redux/userSlice";
 
+import SideBar from "../components/SideBar"
+import ChatArea from "../components/ChatArea";
+import Artifact from "../components/Artifact";
+
 export default function Home() {
 
   const {userData} = useSelector(state=> state.user)
@@ -51,6 +55,10 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-gray-950 flex items-center justify-center px-4">
+
+<SideBar/>
+<ChatArea/>
+<Artifact/>
 
     {!userData &&
       <div className="w-full max-w-md bg-gray-900 border border-gray-800 rounded-2xl p-8 shadow-2xl">
