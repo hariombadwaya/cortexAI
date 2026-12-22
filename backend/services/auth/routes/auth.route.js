@@ -5,6 +5,6 @@ const router = express.Router()
 
 router.post("/login", login)
 
-router.get("/logout", logOut)
+router.post("/logout", logOut)
 
 export default router

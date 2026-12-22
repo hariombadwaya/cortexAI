@@ -6,6 +6,11 @@ import { app } from "../config/firebase.js";
 import User from "../model/user.model.js";
 import redis from "../../../shared/redis/redis.js";
 
+const COOKIE_NAME = "session";
+const SESSION_EXPIRY = 7 * 24 * 60 * 60;
+
+// ================= LOGIN =================
+
 export const login = async (req, res) => {
   try {
     const { token } = req.body;
@@ -17,15 +22,15 @@ export const login = async (req, res) => {
       });
     }
 
-    // 1. Verify Firebase ID token
+    // Verify Firebase token
     const decoded = await getAuth(app).verifyIdToken(token);
 
-    // 2. Find existing user
+    // Find existing user
     let user = await User.findOne({
       firebaseUid: decoded.uid,
     });
 
-    // 3. Create user if not exists
+    // Create user if not exists
     if (!user) {
       user = await User.create({
         firebaseUid: decoded.uid,
@@ -33,35 +38,41 @@ export const login = async (req, res) => {
         email: decoded.email,
         avatar: decoded.picture,
       });
+    } else {
+      // Keep profile information updated
+      user.name = decoded.name || user.name;
+      user.email = decoded.email || user.email;
+      user.avatar = decoded.picture || user.avatar;
+
+      await user.save();
     }
 
-    // 4. Generate session ID
+    // Generate session
     const sessionId = randomUUID();
 
-   const expiresIn = 7 * 24 * 60 * 60;
+    // Save session in Redis
+    await redis.set(
+      `session:${sessionId}`,
+      JSON.stringify({
+        userId: user._id.toString(),
+        name: user.name,
+        email: user.email,
+        avatar: user.avatar,
+      }),
+      "EX",
+      SESSION_EXPIRY
+    );
 
-await redis.set(
-  `session:${sessionId}`,
-  JSON.stringify({
-    userId: user._id,
-    name: user.name,
-    email: user.email,
-    avatar: user.avatar,
-  }),
-  "EX",
-  expiresIn
-);
-
-    // 6. Set HTTP-only cookie
-    res.cookie("session", sessionId, {
+    // Set HTTP-only cookie
+    res.cookie(COOKIE_NAME, sessionId, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      maxAge: expiresIn * 1000,
+      maxAge: SESSION_EXPIRY * 1000,
       path: "/",
     });
 
-    // 7. Send response
+    // Return user information
     return res.status(200).json({
       success: true,
       message: "Login successful",
@@ -74,7 +85,7 @@ await redis.set(
     });
 
   } catch (error) {
-    console.error("Google login error:", error);
+    console.error("Login error:", error);
 
     return res.status(500).json({
       success: false,
@@ -84,16 +95,17 @@ await redis.set(
 };
 
 
+// ================= LOGOUT =================
 
 export const logOut = async (req, res) => {
   try {
-    const sessionId = req.cookies?.session;
+    const sessionId = req.cookies?.[COOKIE_NAME];
 
     if (sessionId) {
       await redis.del(`session:${sessionId}`);
     }
 
-    res.clearCookie("session", {
+    res.clearCookie(COOKIE_NAME, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",

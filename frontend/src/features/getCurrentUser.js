@@ -1,14 +1,20 @@
-import api from "../../utils/axios"
+import api from "../../utils/axios";
 
-const getCurrentUser = async () =>{
-  try{
-    const {data}= await api.get("/api/me")
-    return data
-  }
-  catch(error){
-    console.log(error)
-    return null
-  }
-}
+const getCurrentUser = async () => {
+  try {
+    const { data } = await api.get("/api/me");
 
-export default getCurrentUser
+    return data;
+  } catch (error) {
+    if (error.response?.status !== 401) {
+      console.error(
+        "Get current user error:",
+        error.response?.data || error.message
+      );
+    }
+
+    return null;
+  }
+};
+
+export default getCurrentUser;
