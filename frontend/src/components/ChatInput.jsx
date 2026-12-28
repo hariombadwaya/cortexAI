@@ -3,7 +3,7 @@
 function ChatInput() {
   return (
     <div>
-      this is input
+     
     </div>
   )
 }
