@@ -3,7 +3,7 @@
 function Nav() {
   return (
     <div>
-     
+     chat nav bar
     </div>
   )
 }
