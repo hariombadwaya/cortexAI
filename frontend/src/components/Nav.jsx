@@ -3,7 +3,7 @@
 function Nav() {
   return (
     <div>
-    
+    this is navbar
     </div>
   )
 }
