@@ -3,7 +3,7 @@
 function MessageList() {
   return (
     <div>
-    
+    message
     </div>
   )
 }
